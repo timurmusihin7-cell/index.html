@@ -6,50 +6,206 @@
     <meta name="theme-color" content="#1a1a2e">
     <title>Мое расписание</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: transparent; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 4px; }
-        .widget {
-            max-width: 100%; width: 100%; background: rgba(26, 26, 46, 0.85);
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border-radius: 24px; padding: 16px 14px 14px 14px;
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.1); color: #f0f3fa;
+        /* Сброс отступов и запрет на горизонтальную прокрутку */
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: system-ui, -apple-system, sans-serif; 
         }
-        .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; }
-        .widget-header h2 { font-size: 1.3rem; font-weight: 700; background: linear-gradient(135deg, #ffffff, #b3c7ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .date-badge { background: rgba(255, 255, 255, 0.1); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; color: #ccd9ff; border: 1px solid rgba(255, 255, 255, 0.1); }
-        .schedule-list { display: flex; flex-direction: column; gap: 8px; }
-        .schedule-item { display: flex; align-items: center; background: rgba(20, 30, 50, 0.8); padding: 10px 14px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.05); }
-        .item-time { min-width: 60px; font-weight: 600; display: flex; flex-direction: column; line-height: 1.2; }
-        .item-time .start { font-size: 1rem; font-weight: 700; color: #b7d0ff; }
+        
+        html, body { 
+            width: 100%; 
+            max-width: 100vw; 
+            overflow-x: hidden; /* Убирает белую полосу справа */
+            background: transparent; 
+        }
+
+        body { 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: flex-start; 
+            justify-content: center; 
+            padding: 0; /* Убрали отступы */
+        }
+
+        /* Карточка виджета растягивается на весь экран */
+        .widget {
+            width: 100vw; 
+            max-width: 100%;
+            min-height: 100vh;
+            background: #1a1a2e; /* Темный фон, чтобы не было белых полос */
+            padding: 12px; 
+            color: #f0f3fa;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .widget-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 12px; 
+        }
+
+        .widget-header h2 { 
+            font-size: 1.2rem; 
+            font-weight: 700; 
+            color: #ffffff;
+        }
+
+        .date-badge { 
+            background: rgba(255, 255, 255, 0.1); 
+            padding: 4px 10px; 
+            border-radius: 20px; 
+            font-size: 0.75rem; 
+            color: #ccd9ff; 
+        }
+
+        .schedule-list { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+            flex: 1;
+        }
+
+        .schedule-item { 
+            display: flex; 
+            align-items: center; 
+            background: rgba(255, 255, 255, 0.05); 
+            padding: 10px 12px; 
+            border-radius: 14px; 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+
+        .item-time { 
+            min-width: 55px; 
+            font-weight: 600; 
+            display: flex; 
+            flex-direction: column; 
+            line-height: 1.2; 
+        }
+
+        .item-time .start { font-size: 0.95rem; font-weight: 700; color: #b7d0ff; }
         .item-time .end { font-size: 0.65rem; color: #7a8fb0; }
-        .divider { width: 2px; height: 32px; background: #3f5a9c; margin: 0 12px; border-radius: 2px; opacity: 0.5; }
-        .item-info { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-        .subject { font-size: 0.95rem; font-weight: 600; color: #ffffff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; word-break: break-word; }
-        .room { font-size: 0.7rem; color: #96a9d0; background: rgba(255, 255, 255, 0.05); padding: 2px 8px; border-radius: 12px; width: fit-content; }
-        .current-badge { background: #5b8cff; color: white; font-size: 0.55rem; font-weight: 600; padding: 2px 6px; border-radius: 20px; text-transform: uppercase; }
-        .schedule-item.active { background: rgba(45, 70, 120, 0.9); border-left: 3px solid #6d9aff; box-shadow: 0 4px 12px -4px #2a4a9e; }
-        .delete-btn { display: none; background: rgba(255, 80, 80, 0.2); border: 1px solid rgba(255, 80, 80, 0.4); color: #ff8b8b; width: 28px; height: 28px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; align-items: center; justify-content: center; margin-left: 8px; }
+        
+        .divider { 
+            width: 2px; 
+            height: 30px; 
+            background: #3f5a9c; 
+            margin: 0 10px; 
+            border-radius: 2px; 
+            opacity: 0.5; 
+        }
+
+        .item-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .subject { font-size: 0.95rem; font-weight: 600; color: #ffffff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .room { font-size: 0.7rem; color: #96a9d0; }
+
+        .current-badge { 
+            background: #5b8cff; 
+            color: white; 
+            font-size: 0.55rem; 
+            font-weight: 600; 
+            padding: 2px 6px; 
+            border-radius: 20px; 
+            text-transform: uppercase; 
+        }
+
+        .schedule-item.active { 
+            background: rgba(45, 70, 120, 0.9); 
+            border-left: 3px solid #6d9aff; 
+        }
+
+        .delete-btn { 
+            display: none; 
+            background: rgba(255, 80, 80, 0.2); 
+            border: none; 
+            color: #ff8b8b; 
+            width: 24px; 
+            height: 24px; 
+            border-radius: 50%; 
+            font-size: 1rem; 
+            cursor: pointer; 
+            align-items: center; 
+            justify-content: center; 
+            margin-left: 6px; 
+        }
+
         .widget.edit-mode .delete-btn { display: flex; }
-        .edit-form { display: none; flex-direction: column; gap: 8px; background: rgba(20, 30, 50, 0.9); border-radius: 16px; padding: 12px; border: 1px solid rgba(91, 140, 255, 0.2); margin-top: 10px; }
+
+        .edit-form { 
+            display: none; 
+            flex-direction: column; 
+            gap: 6px; 
+            background: rgba(20, 30, 50, 0.9); 
+            border-radius: 12px; 
+            padding: 10px; 
+            margin-top: 10px; 
+        }
+
         .widget.edit-mode .edit-form { display: flex; }
-        .edit-form h3 { font-size: 0.85rem; font-weight: 600; color: #b7d0ff; margin-bottom: 2px; }
-        .form-row { display: flex; gap: 6px; flex-wrap: wrap; }
-        .form-row input { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); color: #f0f3fa; padding: 8px 10px; border-radius: 10px; font-size: 0.85rem; outline: none; flex: 1; min-width: 0; }
-        .form-row input[type="time"] { flex: 0 0 auto; min-width: 85px; color-scheme: dark; }
-        .add-btn { background: linear-gradient(135deg, #5b8cff, #4070e0); border: none; color: white; padding: 10px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-        .edit-btn { background: rgba(91, 140, 255, 0.2); border: 1px solid rgba(91, 140, 255, 0.4); color: #b7d0ff; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; cursor: pointer; margin-left: 8px; }
+        .edit-form h3 { font-size: 0.8rem; color: #b7d0ff; margin-bottom: 2px; }
+        
+        .form-row { display: flex; gap: 4px; flex-wrap: wrap; }
+        
+        .form-row input { 
+            background: rgba(255, 255, 255, 0.1); 
+            border: none; 
+            color: #fff; 
+            padding: 8px; 
+            border-radius: 8px; 
+            font-size: 0.8rem; 
+            flex: 1; 
+            min-width: 0; 
+        }
+        
+        .form-row input[type="time"] { flex: 0 0 auto; min-width: 80px; color-scheme: dark; }
+        
+        .add-btn { 
+            background: #5b8cff; 
+            border: none; 
+            color: white; 
+            padding: 8px; 
+            border-radius: 8px; 
+            font-size: 0.8rem; 
+            font-weight: 600; 
+            cursor: pointer; 
+            margin-top: 4px;
+        }
+
+        .edit-btn { 
+            background: rgba(91, 140, 255, 0.2); 
+            border: none; 
+            color: #b7d0ff; 
+            padding: 4px 8px; 
+            border-radius: 20px; 
+            font-size: 0.75rem; 
+            cursor: pointer; 
+            margin-left: 6px; 
+        }
+        
         .edit-btn.active { background: #5b8cff; color: white; }
-        .widget-footer { margin-top: 10px; padding-top: 8px; font-size: 0.7rem; color: #8fa1c7; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-        .footer-count { background: rgba(255, 255, 255, 0.05); padding: 2px 8px; border-radius: 12px; }
-        .empty-message { text-align: center; padding: 20px 10px; color: #7a8fb0; font-size: 0.85rem; }
+        
+        .widget-footer { 
+            margin-top: 10px; 
+            padding-top: 8px; 
+            font-size: 0.7rem; 
+            color: #8fa1c7; 
+            display: flex; 
+            justify-content: space-between; 
+            border-top: 1px solid rgba(255, 255, 255, 0.1); 
+        }
+        
+        .footer-count { background: rgba(255, 255, 255, 0.1); padding: 2px 8px; border-radius: 12px; }
+        .empty-message { text-align: center; padding: 20px; color: #7a8fb0; font-size: 0.85rem; }
     </style>
 </head>
 <body>
     <div class="widget" id="widget">
         <div class="widget-header">
             <h2>📚 Расписание</h2>
-            <div style="display:flex; gap:6px; align-items:center;">
+            <div style="display:flex; align-items:center;">
                 <div class="date-badge" id="currentDate">Сегодня</div>
                 <button class="edit-btn" id="editToggleBtn">✏️</button>
             </div>
@@ -60,16 +216,16 @@
         <div class="edit-form" id="editForm">
             <h3>➕ Добавить урок</h3>
             <div class="form-row">
-                <input type="time" id="newStart" value="08:30" required>
-                <input type="time" id="newEnd" value="09:50" required>
+                <input type="time" id="newStart" value="08:30">
+                <input type="time" id="newEnd" value="09:50">
             </div>
             <div class="form-row">
-                <input type="text" id="newSubject" placeholder="Предмет" maxlength="30">
+                <input type="text" id="newSubject" placeholder="Предмет">
             </div>
             <div class="form-row">
-                <input type="text" id="newRoom" placeholder="Кабинет" maxlength="20">
+                <input type="text" id="newRoom" placeholder="Кабинет">
             </div>
-            <button class="add-btn" id="addLessonBtn">Добавить урок</button>
+            <button class="add-btn" id="addLessonBtn">Добавить</button>
         </div>
 
         <div class="widget-footer">
@@ -210,4 +366,4 @@
         })();
     </script>
 </body>
-</html># index.html
+</html>
